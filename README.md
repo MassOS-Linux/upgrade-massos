@@ -78,6 +78,61 @@ system. It is strongly recommended that you answer `y`, since it is important
 to reboot as soon as possible after an upgrade. If you answer `n`, then please
 manually restart your system as soon as is convenient for you to do so.
 
+## Bootloader Update Recommended
+After an upgrade, you may occasionally see the following message:
+```
+NOTE: A GRUB bootloader update is recommended after this system upgrade. Please
+see <https://go.dmassey.net/mbu> for more information and instructions.
+```
+
+This indicates that the upgrade contains a newer version of the GRUB bootloader
+than is currently installed on your system. For maximum security and stability,
+completing the GRUB bootloader upgrade is recommended. Note that you will only
+see this message if you have the GRUB bootloader installed. If you are using a
+different bootloader to boot MassOS, or no bootloader at all, then you will not
+see the message.
+
+If your system boots in **Legacy BIOS mode**, then update the GRUB bootloader
+using the following command:
+```sh
+sudo grub-install --target=i386-pc /dev/<disk>
+```
+Where `<disk>` is the primary drive whose Master Boot Record (MBR) contains the
+GRUB BIOS bootloader installation. For example: `sda`.
+
+If your system boots in **UEFI** mode, and MassOS is installed on an internal
+drive rather than a removable one, run the following:
+```sh
+sudo grub-install
+```
+No other arguments are required, the system will detect the correct disk
+automatically based on what partition is mounted at `/boot/efi`.
+
+If your system boots in **UEFI** mode, and MassOS is installed on a removable
+drive, such as a portable HDD/SDD or USB flash drive, you must install GRUB
+in removable mode to ensure it can boot on any system you move the drive to.
+So run the following command:
+```sh
+sudo grub-install --removable
+```
+
+That's all there is to it. Updating the GRUB bootloader configuration file is
+**NOT** required, as `upgrade-massos` will have done it automatically, but if
+you wish to do it anyway, you can use the following command:
+```sh
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+A frequently asked question is why is the bootloader update not performed
+automatically by the upgrade utility. This is because forcibly (re)installing
+the GRUB bootloader, without intervention of the system administator, may break
+certain users' custom boot flows, layouts, and firmware settings such as EFI
+BootOrder. While the MassOS developers have therefore taken the decision not to
+allow `upgrade-massos` to automatically update the bootloader, the utility does
+still update the bootloader configuration file (`grub.cfg`), by using the
+`grub-mkconfig` command, as the latter is required when a new kernel version is
+installed.
+
 # Configuration
 You can configure the utility by editing the file
 `/etc/upgrade-massos/upgrade-massos.conf` (or simply `upgrade-massos.conf` if
