@@ -9,7 +9,7 @@
 # Invocation, binary location and version.
 INV="$(basename "$0")"
 HERE="$(readlink -f "$(dirname "$0")")"
-VER="0.3.0"
+VER="0.3.1"
 
 # Temporary working directory.
 WORKDIR="$(mktemp -d /var/tmp/upgrade-massos.tmp.XXXXXX)"
@@ -371,6 +371,20 @@ mkinitramfs "$(cat /usr/share/massos/.krel)"
 # Update the GRUB bootloader configuration.
 msg "Updating the GRUB bootloader configuration..."
 grub-mkconfig -o /boot/grub/grub.cfg
+# Check if a GRUB bootloader update is recommended.
+# Firstly, determine the correct GRUB target.
+if test ! -e /sys/firmware/efi/systab; then
+  grubtgt="i386-pc"
+elif test "$(uname -m)" = "x86_64"; then
+  grubtgt="x86_64-efi"
+elif test "$(uname -m)" = "aarch64"; then
+  grubtgt="arm64-efi"
+fi
+# Secondly, display the GRUB update message only if GRUB is already installed.
+if test ! -z "$grubtgt" && test -d /boot/grub/"$grubtgt" && test "$(grep -sm1 '^grub_version=' "/boot/grub/$grubtgt/modinfo.sh" | cut -d'"' -f2)" != "$(grub-install --version | cut -d' ' -f3 | head -n1)"; then
+  not "A GRUB bootloader update is recommended after this system upgrade."
+  not "Please see <https://go.dmassey.net/mbu> for info and instructions."
+fi
 # Clean up update cache.
 msg "Cleaning up update cache..."
 sync; rm -rf "$WORKDIR"
