@@ -9,7 +9,7 @@
 # Invocation, binary location and version.
 INV="$(basename "$0")"
 HERE="$(readlink -f "$(dirname "$0")")"
-VER="0.3.1"
+VER="0.3.2"
 
 # Temporary working directory.
 WORKDIR="$(mktemp -d /var/tmp/upgrade-massos.tmp.XXXXXX)"
@@ -103,6 +103,12 @@ if test ! -x "$UGMH"; then
   else
     die "Missing ugm-install-helper. Your installation of $INV is corrupted."
   fi
+fi
+
+# Ensure there is at least 8GiB of free space for upgrade.
+if test "$(df --output=avail /var/tmp | tail -n1)" -lt 8000000; then
+  not "Disk space used by upgrades is reclaimed after the update finishes."
+  die "Installing MassOS upgrades requires at least 8GiB of disk space on '/'."
 fi
 
 # Read configuration values from configuration file.
